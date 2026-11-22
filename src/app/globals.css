@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/* FastFile design tokens — every colour, glow and font in the UI comes from here. */
+@theme {
+  --color-night: #05050b;
+  --color-surface: #0c0c18;
+  --color-surface-raised: #13132a;
+  --color-line: #24244a;
+  --color-ink: #ececff;
+  --color-muted: #8f8fb8;
+
+  --color-primary: #22e8ff;
+  --color-primary-strong: #00c8e6;
+  --color-accent: #ff3df5;
+  --color-success: #8dff5a;
+  --color-danger: #ff4d79;
+
+  --shadow-glow: 0 0 0 1px rgb(34 232 255 / 0.45), 0 0 22px rgb(34 232 255 / 0.35);
+  --shadow-glow-accent: 0 0 0 1px rgb(255 61 245 / 0.45), 0 0 22px rgb(255 61 245 / 0.35);
+  --shadow-card: 0 0 0 1px rgb(36 36 74 / 0.9), 0 20px 50px -20px rgb(0 0 0 / 0.8);
+  --shadow-card-glow: 0 0 0 1px rgb(34 232 255 / 0.3), 0 0 60px -18px rgb(34 232 255 / 0.45),
+    0 20px 50px -20px rgb(0 0 0 / 0.8);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-orbitron);
+
+  --animate-gradient: gradient-shift 6s ease infinite;
+  --animate-pulse-glow: pulse-glow 2.4s ease-in-out infinite;
+
+  @keyframes gradient-shift {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  @keyframes pulse-glow {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-night);
+    background-image:
+      radial-gradient(60rem 40rem at 10% -10%, rgb(34 232 255 / 0.12), transparent 60%),
+      radial-gradient(50rem 35rem at 110% 10%, rgb(255 61 245 / 0.1), transparent 60%),
+      linear-gradient(rgb(36 36 74 / 0.25) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(36 36 74 / 0.25) 1px, transparent 1px);
+    background-size: auto, auto, 48px 48px, 48px 48px;
+    background-attachment: fixed;
+    color: var(--color-ink);
+  }
+
+  ::selection {
+    background: rgb(34 232 255 / 0.35);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+@utility text-neon-gradient {
+  background-image: linear-gradient(90deg, var(--color-primary), var(--color-accent), var(--color-primary));
+  background-size: 200% auto;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
