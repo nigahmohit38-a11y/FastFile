@@ -1,33 +1,51 @@
 "use client";
 
-import { useState } from "react";
 import { buttonClasses } from "@/components/ui/Button";
-import { CheckIcon, DownloadIcon } from "@/components/ui/icons";
+import { DownloadIcon } from "@/components/ui/icons";
+import type { VerificationStatus } from "@/lib/files/repository";
 
-/**
- * Download link for the recipient. Downloading deletes the file from the server,
- * so once clicked the button turns into a "Downloaded" label.
- */
-export function DownloadButton({ fileId, fileName }: { fileId: string; fileName: string }) {
-  const [downloaded, setDownloaded] = useState(false);
+export function DownloadButton({
+  fileId,
+  fileName,
+  scanStatus = "unknown",
+  direction = "received",
+}: {
+  fileId: string;
+  fileName: string;
+  scanStatus?: VerificationStatus;
+  direction?: "received" | "sent";
+}) {
+  const unverified = scanStatus !== "clean";
 
-  if (downloaded) {
-    return (
-      <span className="inline-flex h-9 items-center gap-2 rounded-xl border border-success/40 bg-success/10 px-3 text-sm font-semibold whitespace-nowrap text-success">
-        <CheckIcon className="size-4" />
-        Downloaded
-      </span>
-    );
-  }
+  const downloadUrl = `/api/files/${fileId}/download${
+    unverified ? "?acknowledged=true" : ""
+  }`;
 
   return (
     <a
-      href={`/api/files/${fileId}/download`}
+      href={downloadUrl}
       download
-      aria-label={`Download ${fileName}. It will be deleted from FastFile afterwards.`}
-      // Swap the link out only after the browser has started the download.
-      onClick={() => setTimeout(() => setDownloaded(true), 300)}
-      className={buttonClasses({ size: "sm" })}
+      aria-label={`Download ${fileName}`}
+      onClick={(event) => {
+        if (unverified) {
+          const confirmed = window.confirm(
+            "SECURITY WARNING\n\n" +
+              "VirusTotal could not verify this file.\n" +
+              "It may contain harmful content.\n\n" +
+              "Cancel if you do not trust the file.\n\n" +
+              "Do you acknowledge this warning?"
+          );
+
+          if (!confirmed) {
+            event.preventDefault();
+          }
+        }
+      }}
+      className={buttonClasses({
+        size: "sm",
+        variant:
+          direction === "sent" ? "secondary" : "primary",
+      })}
     >
       <DownloadIcon className="size-4" />
       Download
