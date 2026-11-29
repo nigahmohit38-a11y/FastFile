@@ -57,3 +57,8 @@ export function getDb(): Promise<Db> {
 export async function getUploadsBucket(): Promise<GridFSBucket> {
   return new GridFSBucket(await getDb(), { bucketName: UPLOADS_BUCKET });
 }
+
+export async function getMongoClient(): Promise<MongoClient> {
+  await getDb();
+  return globalForMongo._fastfileMongo!.client;
+}
