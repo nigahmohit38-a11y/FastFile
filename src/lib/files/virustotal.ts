@@ -11,9 +11,7 @@ export async function checkFileHash(
 ): Promise<ScanResult> {
   const apiKey = process.env.VIRUSTOTAL_API_KEY;
 
-  if (!apiKey) {
-    return "unavailable";
-  }
+  if (!apiKey) return "unavailable";
 
   try {
     const response = await fetch(
@@ -28,27 +26,24 @@ export async function checkFileHash(
       },
     );
 
-    if (response.status === 404) {
-      return "unknown";
-    }
-
-    if (!response.ok) {
-      return "unavailable";
-    }
+    if (response.status === 404) return "unknown";
+    if (!response.ok) return "unavailable";
 
     const result = await response.json();
     const stats =
       result.data?.attributes?.last_analysis_stats;
 
-    if (!stats) {
-      return "unknown";
-    }
+    if (!stats) return "unknown";
 
     if (stats.malicious > 0 || stats.suspicious > 0) {
       return "malicious";
     }
 
-    if (stats.harmless > 0 || stats.undetected > 0) {
+    if (
+      stats.malicious === 0 &&
+      stats.suspicious === 0 &&
+      stats.harmless + stats.undetected > 0
+    ) {
       return "clean";
     }
 
